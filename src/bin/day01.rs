@@ -11,32 +11,31 @@ fn main() {
     run_part("Part 2", || part2(&parsed_input));
 }
 
-fn parse(input: &str) -> Vec<(&str, i32)> {
+fn parse(input: &str) -> Vec<u64> {
     let mut id_frequencies = HashMap::new();
 
     for id in input.lines() {
-        id_frequencies
-            .entry(id)
-            .and_modify(|e| *e += 1)
-            .or_insert(1);
+        *id_frequencies.entry(id).or_insert(0usize) += 1;
     }
     let mut id_frequencies: Vec<_> = id_frequencies.into_iter().collect();
-    id_frequencies.sort_by(|a, b| b.1.cmp(&a.1));
+    id_frequencies.sort_unstable_by_key(|&(_, count)| count);
 
     id_frequencies
+        .into_iter()
+        .map(|(id, _)| id.parse().unwrap())
+        .collect()
 }
 
-fn part1(id_frequencies: &Vec<(&str, i32)>) -> u64 {
-    id_frequencies[0].0.parse::<u64>().unwrap()
-        * id_frequencies[1].0.parse::<u64>().unwrap()
-        * id_frequencies[2].0.parse::<u64>().unwrap()
+fn product_of_first_three<'a>(sorted_ids: impl IntoIterator<Item = &'a u64>) -> u64 {
+    sorted_ids.into_iter().take(3).product()
 }
 
-fn part2(id_frequencies: &Vec<(&str, i32)>) -> u64 {
-    let n = id_frequencies.len();
-    id_frequencies[n - 1].0.parse::<u64>().unwrap()
-        * id_frequencies[n - 2].0.parse::<u64>().unwrap()
-        * id_frequencies[n - 3].0.parse::<u64>().unwrap()
+fn part1(sorted_ids: &[u64]) -> u64 {
+    product_of_first_three(sorted_ids.iter().rev())
+}
+
+fn part2(sorted_ids: &[u64]) -> u64 {
+    product_of_first_three(sorted_ids)
 }
 
 #[cfg(test)]
